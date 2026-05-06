@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Election Commission | E-Voting Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/forge/1.3.1/forge.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gov-blue: #003366;
+      --gov-blue-light: #004c99;
+      --gov-saffron: #FF9933;
+      --gov-green: #138808;
+      --bg-color: #f4f7f6;
+      --card-bg: #ffffff;
+      --text-main: #333333;
+      --text-muted: #666666;
+      --border-color: #d1d5db;
+    }
+    
+    body { 
+      font-family: 'Roboto', sans-serif; 
+      background-color: var(--bg-color); 
+      color: var(--text-main); 
+      min-height: 100vh; 
+      display: flex; 
+      flex-direction: column; 
+    }
+
+    /* Top National Bar */
+    .top-bar {
+      height: 8px;
+      width: 100%;
+      background: linear-gradient(to right, var(--gov-saffron) 33%, #ffffff 33%, #ffffff 66%, var(--gov-green) 66%);
+    }
+
+    /* Header */
+    .header {
+      background-color: var(--gov-blue);
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .emblem {
+      font-size: 2.5rem;
+      margin-right: 20px;
+    }
+    .header-text h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .header-text p {
+      font-size: 0.9rem;
+      color: #e0e0e0;
+      margin-top: 4px;
+    }
+
+    /* Main Container */
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 30px 40px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      color: var(--gov-blue);
+      border-bottom: 2px solid var(--gov-saffron);
+      padding-bottom: 10px;
+      margin-bottom: 25px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Landing Flow Buttons */
+    .flow-selection {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 20px; text-align: left; }
+    label { display: block; font-size: 0.9rem; font-weight: 500; color: var(--text-main); margin-bottom: 8px; }
+    input[type=text] { 
+      width: 100%; 
+      padding: 12px 15px; 
+      background: #f9fafb; 
+      border: 1px solid var(--border-color); 
+      border-radius: 6px; 
+      color: var(--text-main); 
+      font-size: 1rem; 
+      outline: none; 
+      transition: border 0.2s;
+    }
+    input[type=text]:focus {
+      border-color: var(--gov-blue);
+      box-shadow: 0 0 0 2px rgba(0, 51, 102, 0.1);
+    }
+
+    /* Buttons */
+    .btn { 
+      width: 100%; 
+      padding: 14px; 
+      border: none; 
+      border-radius: 6px; 
+      font-size: 1rem;
+      font-weight: 500; 
+      cursor: pointer; 
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-primary { 
+      background-color: var(--gov-blue); 
+      color: white; 
+    }
+    .btn-primary:hover { background-color: var(--gov-blue-light); }
+    .btn-secondary {
+      background-color: white;
+      color: var(--gov-blue);
+      border: 2px solid var(--gov-blue);
+    }
+    .btn-secondary:hover { background-color: #f0f4f8; }
+    
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-back:hover { color: var(--gov-blue); text-decoration: underline; }
+
+    /* Alerts */
+    .alert { display: none; padding: 12px 15px; border-radius: 6px; font-size: 0.9rem; margin-top: 20px; font-weight: 500; border-left: 4px solid; text-align: left; }
+    .alert.show { display: block; }
+    .alert-error { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .alert-success { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .alert-warning { background: #fef3c7; border-color: var(--gov-saffron); color: #92400e; }
+
+    /* Upload & Webcam */
+    .upload-area { border: 2px dashed var(--border-color); background: #f9fafb; border-radius: 6px; padding: 30px 20px; text-align: center; margin-bottom: 20px; cursor: pointer; }
+    .upload-area:hover { border-color: var(--gov-blue); background: #f0f4f8; }
+    .upload-area input { display: none; }
+    .photo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+    .photo-slot { aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--border-color); overflow: hidden; display: flex; align-items: center; justify-content: center; background: #eee; }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+    
+    .webcam-wrap { position: relative; border-radius: 6px; overflow: hidden; background: #000; margin-bottom: 20px; border: 2px solid var(--border-color); }
+    #webcam-video { width: 100%; display: block; }
+    .face-guide { width: 180px; height: 220px; border-radius: 50%; border: 3px dashed rgba(255,255,255,0.7); position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); box-shadow: 0 0 0 9999px rgba(0,0,0,0.5); }
+    #webcam-canvas { display: none; }
+
+    /* Voting Styles */
+    .party-btn { 
+      width: 100%; padding: 18px 20px; background: white; border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-main); font-size: 1.1rem; font-weight: 500; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; text-align: left; display: flex; justify-content: space-between; align-items: center; 
+    }
+    .party-btn:hover { border-color: var(--gov-blue); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    .party-btn.selected { border-color: var(--gov-green); background: #f0fdf4; color: #166534; font-weight: 700;}
+    
+    .result-panel { text-align: center; }
+    .receipt-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 15px; border-radius: 6px; margin-top: 15px; word-break: break-all; font-family: monospace; font-size: 0.85rem; color: var(--gov-blue); }
+
+    /* Footer */
+    .footer { text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.8rem; margin-top: auto; border-top: 1px solid var(--border-color); background: white; }
+    
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+<div class="header">
+  <div class="emblem">🏛️</div>
+  <div class="header-text">
+    <h1>Election Commission E-Voting Portal</h1>
+    <p>Secure · Transparent · Official</p>
+  </div>
+</div>
+
+<div class="main-container">
+  
+  <!-- LANDING PAGE -->
+  <div class="card" id="landing-view">
+    <h2 class="card-title">Select Service</h2>
+    <p style="text-align: center; margin-bottom: 25px; color: var(--text-muted); font-size: 0.95rem;">Welcome to the official online voting portal. Please select an option below to proceed.</p>
+    
+    <div class="flow-selection">
+      <button class="btn btn-secondary" onclick="startFlow('REGISTER')">📋 Register as Voter (Face Enrollment)</button>
+      <button class="btn btn-primary" onclick="startFlow('VOTE')">🗳️ Cast Live Vote</button>
+    </div>
+    <div class="alert" id="landing-alert"></div>
+  </div>
+
+  <!-- MAIN ACTION CARD (Registration or Voting) -->
+  <div class="card hidden" id="action-view">
+    <button class="btn-back" onclick="resetToLanding()">← Back to Home</button>
+    <h2 class="card-title" id="action-title">Service Title</h2>
+    
+    <!-- Step 1: Aadhaar Input -->
+    <div id="step-aadhaar">
+      <div class="form-group">
+        <label>Aadhaar Card Number (12 Digits)</label>
+        <input type="text" id="aadhaar-input" placeholder="123456789012" maxlength="12" />
+      </div>
+      <button class="btn btn-primary" onclick="submitAadhaar()">Verify Aadhaar & Send OTP</button>
+    </div>
+
+    <!-- Step 2: OTP Input -->
+    <div id="step-otp" class="hidden">
+      <div class="form-group">
+        <label>Enter Mobile OTP</label>
+        <input type="text" id="otp-input" placeholder="------" maxlength="6" />
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px;" id="otp-msg-text"></p>
+      </div>
+      <button class="btn btn-primary" onclick="submitOTP()">Verify OTP</button>
+    </div>
+
+    <!-- Step 3A: Face Enrollment (Register Flow) -->
+    <div id="step-enroll-face" class="hidden">
+      <p style="font-size:0.9rem; margin-bottom:15px; color:var(--text-main);">Please upload 4-5 clear photos of your face for biometric registration.</p>
+      <div class="upload-area" onclick="document.getElementById('face-file-input').click()">
+        <p style="color: var(--gov-blue); font-weight: 500;">Click here to upload JPG/PNG images</p>
+        <input type="file" id="face-file-input" accept="image/*" multiple onchange="handleFileUpload(event)" />
+      </div>
+      <div class="photo-grid" id="photo-grid"></div>
+      <button class="btn btn-primary" id="btn-enroll" onclick="enrollFace()">Submit Registration</button>
+    </div>
+
+    <!-- Step 3B: Face Verification (Vote Flow) -->
+    <div id="step-verify-face" class="hidden">
+      <p style="font-size:0.9rem; margin-bottom:15px; text-align:center;">Look directly at the camera to verify your identity.</p>
+      <div class="webcam-wrap" id="webcam-wrap">
+        <video id="webcam-video" autoplay playsinline muted></video>
+        <div class="face-guide"></div>
+        <canvas id="webcam-canvas"></canvas>
+      </div>
+      <button class="btn btn-primary" id="btn-capture" onclick="captureAndVerify()">📸 Capture & Verify Identity</button>
+    </div>
+
+    <!-- Step 4: Cast Vote (Vote Flow) -->
+    <div id="step-cast-vote" class="hidden">
+      <p style="margin-bottom:15px; font-size:0.95rem; font-weight:500; text-align:center;">Select your preferred party below.</p>
+      <div id="partyList"></div>
+      <button class="btn btn-primary" id="btn-vote" onclick="castVote()" style="margin-top:20px;" disabled>Submit Encrypted Vote</button>
+    </div>
+
+    <!-- Step 5: Success Results -->
+    <div class="result-panel hidden" id="step-success">
+      <h2 style="color:var(--gov-green); font-size:3.5rem; margin-bottom:10px;">✅</h2>
+      <h3 id="success-title" style="color:var(--gov-blue); margin-bottom:10px;">Action Successful</h3>
+      <p id="success-msg" style="color:var(--text-muted); font-size:0.9rem;"></p>
+      <div id="receipt-container" class="hidden">
+        <p style="margin-top: 15px; font-weight: 500; font-size: 0.85rem;">Your official tamper-proof vote receipt:</p>
+        <div class="receipt-box" id="receiptHash"></div>
+      </div>
+      <button class="btn btn-secondary" style="margin-top: 25px;" onclick="resetToLanding()">Return to Home</button>
+    </div>
+
+    <div class="alert" id="action-alert"></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  &copy; 2026 Election Commission Online Portal. All rights reserved.<br/>
+  Protected by advanced RSA-OAEP Encryption and Biometric Security.
+</div>
+
+<script>
+  // State variables
+  let currentFlow = null; // 'REGISTER' or 'VOTE'
+  let currentAadhaar = '';
+  let selectedImages = [];
+  let webcamStream = null;
+  let electionData = null;
+  let selectedParty = null;
+  let isLive = false;
+
+  function $(id) { return document.getElementById(id); }
+  
+  function showAlert(id, msg, type) { 
+    const el = $(id);
+    el.className = 'alert show alert-' + type; 
+    let icon = type === 'success' ? '✅ ' : type === 'error' ? '❌ ' : '⚠️ ';
+    el.innerHTML = icon + msg; 
+  }
+  function hideAlert(id) { $(id).className = 'alert hidden'; }
+
+  function hideAllSteps() {
+    ['step-aadhaar', 'step-otp', 'step-enroll-face', 'step-verify-face', 'step-cast-vote', 'step-success'].forEach(id => {
+      $(id).classList.add('hidden');
+    });
+    hideAlert('action-alert');
+  }
+
+  // --- Check Election Status on Load ---
+  window.onload = async () => {
+    try {
+      const res = await fetch('/voting/status');
+      const data = await res.json();
+      if(data.isLive) {
+        isLive = true;
+        electionData = data;
+      }
+    } catch(e) {
+      console.log("Status fetch failed", e);
+    }
+  };
+
+  // --- Navigation ---
+  function startFlow(flowType) {
+    hideAlert('landing-alert');
+    
+    if (flowType === 'VOTE' && !isLive) {
+      showAlert('landing-alert', 'There is no active election running at the moment. Voting is closed.', 'warning');
+      return;
+    }
+
+    currentFlow = flowType;
+    $('landing-view').classList.add('hidden');
+    $('action-view').classList.remove('hidden');
+    
+    $('action-title').innerText = flowType === 'REGISTER' ? 'Voter Registration' : 'Cast Official Vote';
+    
+    hideAllSteps();
+    $('step-aadhaar').classList.remove('hidden');
+    $('aadhaar-input').value = '';
+  }
+
+  function resetToLanding() {
+    if(webcamStream) {
+      webcamStream.getTracks().forEach(t => t.stop());
+      webcamStream = null;
+    }
+    currentFlow = null;
+    currentAadhaar = '';
+    selectedImages = [];
+    selectedParty = null;
+    $('photo-grid').innerHTML = '';
+    
+    $('action-view').classList.add('hidden');
+    $('landing-view').classList.remove('hidden');
+    hideAlert('landing-alert');
+  }
+
+  // --- Step 1: Aadhaar ---
+  async function submitAadhaar() {
+    hideAlert('action-alert');
+    const aadhaar = $('aadhaar-input').value.trim();
+    if(aadhaar.length !== 12) {
+      showAlert('action-alert', 'Please enter a valid 12-digit Aadhaar number.', 'error');
+      return;
+    }
+
+    try {
+      const res = await fetch('/voter/login', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ aadhaarNumber: aadhaar })
+      });
+      const data = await res.json();
+      
+      if (!data.success) {
+        showAlert('action-alert', data.message, 'error');
+        return;
+      }
+
+      // Business Logic Routing based on Flow
+      if (currentFlow === 'REGISTER') {
+        if (!data.isNewUser) {
+          showAlert('action-alert', 'This Aadhaar number is already fully registered with a biometric profile. Please proceed to Live Voting instead.', 'warning');
+          return; // Block registration if already registered
+        }
+      } else if (currentFlow === 'VOTE') {
+        if (data.isNewUser) {
+          showAlert('action-alert', 'Biometric registration not found. You must complete Voter Registration before you can cast a vote.', 'error');
+          return; // Block voting if not registered
+        }
+      }
+
+      // If checks pass, proceed to OTP
+      currentAadhaar = aadhaar;
+      $('step-aadhaar').classList.add('hidden');
+      $('step-otp').classList.remove('hidden');
+      $('otp-msg-text').innerText = data.message;
+      $('otp-input').value = '';
+
+    } catch (e) {
+      showAlert('action-alert', 'Connection error. Please try again.', 'error');
+    }
+  }
+
+  // --- Step 2: OTP ---
+  async function submitOTP() {
+    hideAlert('action-alert');
+    const otp = $('otp-input').value.trim();
+    if(otp.length !== 6) {
+      showAlert('action-alert', 'Please enter a valid 6-digit OTP.', 'error');
+      return;
+    }
+
+    try {
+      const res = await fetch('/voter/verify-otp', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ aadhaarNumber: currentAadhaar, otp })
+      });
+      const data = await res.json();
+      
+      if (!data.success) {
+        showAlert('action-alert', data.message, 'error');
+        return;
+      }
+
+      $('step-otp').classList.add('hidden');
+
+      // Route to next step based on flow
+      if (currentFlow === 'REGISTER') {
+        $('step-enroll-face').classList.remove('hidden');
+      } else if (currentFlow === 'VOTE') {
+        $('step-verify-face').classList.remove('hidden');
+        startWebcam();
+      }
+
+    } catch(e) {
+      showAlert('action-alert', 'Connection error. Please try again.', 'error');
+    }
+  }
+
+  // --- Flow A: Face Enrollment (Register) ---
+  function handleFileUpload(e) {
+    Array.from(e.target.files).forEach(f => {
+      if(selectedImages.length >= 5) return;
+      const r = new FileReader();
+      r.onload = ev => { selectedImages.push(ev.target.result); renderPhotos(); };
+      r.readAsDataURL(f);
+    });
+  }
+  
+  function renderPhotos() {
+    $('photo-grid').innerHTML = selectedImages.map(img => `<div class="photo-slot"><img src="${img}"/></div>`).join('');
+  }
+
+  async function enrollFace() {
+    if(selectedImages.length < 4) {
+      showAlert('action-alert', 'Please upload at least 4 clear photos.', 'warning');
+      return;
+    }
+    
+    hideAlert('action-alert');
+    const apiHost = window.location.hostname;
+    
+    try {
+      $('btn-enroll').innerText = "Registering...";
+      $('btn-enroll').disabled = true;
+
+      const res = await fetch(`http://${apiHost}:5000/face/enroll`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ aadhaar_number: currentAadhaar, images: selectedImages })
+      });
+      const data = await res.json();
+      
+      if(data.success) {
+        showSuccess('Registration Complete', 'Your biometric profile has been successfully registered. You are now eligible to cast votes in live elections.');
+      } else {
+        showAlert('action-alert', data.message, 'error');
+        $('btn-enroll').innerText = "Submit Registration";
+        $('btn-enroll').disabled = false;
+      }
+    } catch(e) {
+      showAlert('action-alert', 'Failed to connect to biometric server.', 'error');
+      $('btn-enroll').innerText = "Submit Registration";
+      $('btn-enroll').disabled = false;
+    }
+  }
+
+  // --- Flow B: Face Verification (Vote) ---
+  async function startWebcam() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showAlert('action-alert', 'Camera not supported. Browser requires HTTPS or localhost for camera access.', 'error');
+        return;
+      }
+      webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      $('webcam-video').srcObject = webcamStream;
+    } catch (err) {
+      let msg = err.name === 'NotAllowedError' ? 'Camera access denied.' : 
+                err.name === 'NotFoundError' ? 'No camera found.' : 
+                'Camera blocked (requires HTTPS/localhost).';
+      $('webcam-wrap').innerHTML = `<div style="padding:40px;text-align:center;color:#ef4444;">❌ ${msg}</div>`;
+      showAlert('action-alert', msg, 'error');
+    }
+  }
+
+  async function captureAndVerify() {
+    hideAlert('action-alert');
+    const v = $('webcam-video'); const c = $('webcam-canvas');
+    if(!v.videoWidth) {
+      showAlert('action-alert', 'Camera not ready. Please wait.', 'warning');
+      return;
+    }
+    
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0);
+    const imgData = c.toDataURL('image/jpeg');
+
+    const apiHost = window.location.hostname;
+    
+    try {
+      $('btn-capture').innerText = "Verifying...";
+      $('btn-capture').disabled = true;
+
+      const res = await fetch(`http://${apiHost}:5000/face/verify`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ aadhaar_number: currentAadhaar, image: imgData })
+      });
+      const data = await res.json();
+      
+      if(data.success) {
+        if(webcamStream) webcamStream.getTracks().forEach(t => t.stop());
+        $('step-verify-face').classList.add('hidden');
+        showVotingPanel();
+      } else {
+        showAlert('action-alert', "Identity verification failed. " + data.message, 'error');
+        $('btn-capture').innerText = "📸 Capture & Verify Identity";
+        $('btn-capture').disabled = false;
+      }
+    } catch(e) {
+      showAlert('action-alert', 'Failed to connect to biometric server.', 'error');
+      $('btn-capture').innerText = "📸 Capture & Verify Identity";
+      $('btn-capture').disabled = false;
+    }
+  }
+
+  // --- Voting Logic ---
+  function showVotingPanel() {
+    $('step-cast-vote').classList.remove('hidden');
+    $('partyList').innerHTML = electionData.parties.map(p => 
+      `<button class="party-btn" onclick="selectParty('${p}', this)">
+        ${p} <span style="font-size:1.3rem; border:1px solid #ccc; border-radius:50%; width:24px; height:24px; display:inline-block; vertical-align:middle;"></span>
+      </button>`
+    ).join('');
+  }
+
+  function selectParty(party, btn) {
+    selectedParty = party;
+    document.querySelectorAll('.party-btn').forEach(b => {
+      b.classList.remove('selected');
+      b.querySelector('span').innerHTML = '';
+      b.querySelector('span').style.borderColor = '#ccc';
+      b.querySelector('span').style.background = 'transparent';
+    });
+    btn.classList.add('selected');
+    btn.querySelector('span').innerHTML = '';
+    btn.querySelector('span').style.borderColor = 'var(--gov-green)';
+    btn.querySelector('span').style.background = 'var(--gov-green)';
+    $('btn-vote').disabled = false;
+  }
+
+  function encryptVote(plainText, pubKeyB64) {
+    const der = forge.util.decode64(pubKeyB64);
+    const asn1 = forge.asn1.fromDer(der);
+    const publicKey = forge.pki.publicKeyFromAsn1(asn1);
+    const encrypted = publicKey.encrypt(plainText, 'RSA-OAEP', {
+      md: forge.md.sha256.create(), mgf1: { md: forge.md.sha1.create() }
+    });
+    return forge.util.encode64(encrypted);
+  }
+
+  async function castVote() {
+    if(!selectedParty) return;
+    hideAlert('action-alert');
+    
+    try {
+      $('btn-vote').innerText = "Encrypting & Submitting...";
+      $('btn-vote').disabled = true;
+
+      const encryptedVote = encryptVote(selectedParty, electionData.publicKey);
+
+      const res = await fetch('/voting/cast', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ aadhaarNumber: currentAadhaar, encryptedVote })
+      });
+      const data = await res.json();
+      
+      if(data.success) {
+        showSuccess('Vote Cast Successfully', 'Your vote has been securely recorded using end-to-end encryption.');
+        $('receipt-container').classList.remove('hidden');
+        $('receiptHash').innerText = data.voteHash;
+      } else {
+        showAlert('action-alert', data.message, 'error');
+        $('btn-vote').innerText = "Submit Encrypted Vote";
+        $('btn-vote').disabled = false;
+      }
+    } catch(e) {
+      showAlert('action-alert', 'Failed to submit vote. Network error.', 'error');
+      $('btn-vote').innerText = "Submit Encrypted Vote";
+      $('btn-vote').disabled = false;
+    }
+  }
+
+  // --- Success Helper ---
+  function showSuccess(title, msg) {
+    hideAllSteps();
+    $('step-success').classList.remove('hidden');
+    $('success-title').innerText = title;
+    $('success-msg').innerText = msg;
+    document.querySelector('.btn-back').classList.add('hidden'); // Hide back button on success
+  }
+
+</script>
+</body>
+</html>

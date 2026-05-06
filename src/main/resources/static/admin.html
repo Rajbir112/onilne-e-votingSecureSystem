@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Election Commission | Admin Control Room</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gov-blue: #003366;
+      --gov-blue-light: #004c99;
+      --gov-saffron: #FF9933;
+      --gov-green: #138808;
+      --bg-color: #f4f7f6;
+      --card-bg: #ffffff;
+      --text-main: #333333;
+      --text-muted: #666666;
+      --border-color: #d1d5db;
+    }
+    
+    body { 
+      font-family: 'Roboto', sans-serif; 
+      background-color: var(--bg-color); 
+      color: var(--text-main); 
+      min-height: 100vh; 
+      display: flex; 
+      flex-direction: column; 
+    }
+
+    /* Top National Bar */
+    .top-bar {
+      height: 8px;
+      width: 100%;
+      background: linear-gradient(to right, var(--gov-saffron) 33%, #ffffff 33%, #ffffff 66%, var(--gov-green) 66%);
+    }
+
+    /* Header */
+    .header {
+      background-color: var(--gov-blue);
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .emblem { font-size: 2.5rem; margin-right: 20px; }
+    .header-text h1 { font-size: 1.8rem; font-weight: 700; letter-spacing: 0.5px; }
+    .header-text p { font-size: 0.9rem; color: #e0e0e0; margin-top: 4px; }
+
+    /* Main Container */
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 30px 40px;
+      width: 100%;
+      max-width: 700px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      color: var(--gov-blue);
+      border-bottom: 2px solid var(--gov-saffron);
+      padding-bottom: 10px;
+      margin-bottom: 25px;
+      font-weight: 700;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Forms */
+    .form-group { margin-bottom: 20px; text-align: left; }
+    label { display: block; font-size: 0.9rem; font-weight: 500; color: var(--text-main); margin-bottom: 8px; }
+    input[type=text], input[type=password], select { 
+      width: 100%; 
+      padding: 12px 15px; 
+      background: #f9fafb; 
+      border: 1px solid var(--border-color); 
+      border-radius: 6px; 
+      color: var(--text-main); 
+      font-size: 1rem; 
+      outline: none; 
+      transition: border 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--gov-blue); box-shadow: 0 0 0 2px rgba(0, 51, 102, 0.1); }
+
+    /* Buttons */
+    .btn { 
+      padding: 12px 20px; 
+      border: none; 
+      border-radius: 6px; 
+      font-size: 1rem;
+      font-weight: 500; 
+      cursor: pointer; 
+      transition: all 0.2s;
+      display: inline-block;
+    }
+    .btn-full { width: 100%; text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn-primary { background-color: var(--gov-blue); color: white; }
+    .btn-primary:hover { background-color: var(--gov-blue-light); }
+    .btn-success { background-color: var(--gov-green); color: white; }
+    .btn-success:hover { background-color: #0e6b05; }
+    .btn-danger { background-color: #dc2626; color: white; }
+    .btn-danger:hover { background-color: #b91c1c; }
+    .btn-warning { background-color: var(--gov-saffron); color: white; }
+    .btn-warning:hover { background-color: #e68020; }
+
+    /* Status Area */
+    .status-area {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 15px 20px;
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+    }
+    .status-badge { 
+      display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px; 
+    }
+    .bg-green { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+    .bg-yellow { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .bg-red { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+
+    /* Party List */
+    .party-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+    .party-item { background: #f1f5f9; border: 1px solid var(--border-color); padding: 8px 15px; border-radius: 20px; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 500;}
+    .remove-btn { color: #ef4444; cursor: pointer; font-weight: bold; background: #fee2e2; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;}
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { padding: 12px 15px; border-bottom: 1px solid var(--border-color); text-align: left; }
+    th { background: #f8fafc; color: var(--gov-blue); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; }
+    tr:hover { background: #f9fafb; }
+
+    .footer { text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.8rem; margin-top: auto; border-top: 1px solid var(--border-color); background: white; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar"></div>
+  <div class="header">
+    <div class="emblem">🏛️</div>
+    <div class="header-text">
+      <h1>Election Commission Control Room</h1>
+      <p>Secure Administrator Dashboard</p>
+    </div>
+  </div>
+
+  <div class="main-container">
+
+    <!-- Login -->
+    <div class="card panel active" id="loginPanel" style="max-width: 450px;">
+      <h2 class="card-title" style="text-align: center;">Administrator Login</h2>
+      <div class="form-group">
+        <label>Master Password</label>
+        <input type="password" id="adminPass" placeholder="Enter Admin Password">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="login()">Authenticate</button>
+      <div id="loginError" style="color:#dc2626; margin-top:15px; font-weight:500; font-size:0.9rem; text-align:center;"></div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardPanel" class="panel" style="width: 100%; max-width: 700px;">
+      
+      <div class="status-area" id="statusArea"></div>
+
+      <!-- Setup Phase -->
+      <div class="card" id="setupSection" style="display:none;">
+        <h2 class="card-title">1. Election Configuration</h2>
+        
+        <div class="form-group">
+          <label>Election Secret Key (Used for Biometric Hashing)</label>
+          <input type="text" id="electionSecret" placeholder="e.g. EC-India-2026-Secret">
+        </div>
+        
+        <div class="form-group" style="display: flex; gap: 10px;">
+          <select id="partySelect" style="flex: 1;">
+            <option value="BJP">BJP — Bharatiya Janata Party</option>
+            <option value="INC">INC — Indian National Congress</option>
+            <option value="AAP">AAP — Aam Aadmi Party</option>
+            <option value="SP">SP — Samajwadi Party</option>
+            <option value="BSP">BSP — Bahujan Samaj Party</option>
+            <option value="TMC">TMC — Trinamool Congress</option>
+            <option value="NCP">NCP — Nationalist Congress Party</option>
+            <option value="Shiv Sena">Shiv Sena</option>
+            <option value="CPI(M)">CPI(M) — Communist Party of India (Marxist)</option>
+            <option value="JDU">JDU — Janata Dal United</option>
+            <option value="NOTA">NOTA — None of the Above</option>
+          </select>
+          <button class="btn btn-primary" onclick="addParty()">+ Add Party</button>
+        </div>
+        
+        <div class="party-list" id="selectedParties"></div>
+        
+        <button class="btn btn-success btn-full" onclick="setupElection()" style="margin-top:15px;">Initialize Election & Generate RSA Keys</button>
+      </div>
+
+      <!-- Live Phase -->
+      <div class="card" id="liveSection" style="display:none;">
+        <h2 class="card-title">2. Election Control</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.95rem;">Manage the live status of the voting portal. Once ended, voting cannot be reopened for this session.</p>
+        
+        <div style="display:flex; gap:15px;">
+          <button class="btn btn-success" style="flex:1;" onclick="goLive()" id="btnGoLive">▶️ Start Live Voting</button>
+          <button class="btn btn-danger" style="flex:1;" onclick="endElection()" id="btnEnd">⏹️ END Election permanently</button>
+        </div>
+      </div>
+
+      <!-- Results Phase -->
+      <div class="card" id="resultsSection" style="display:none;">
+        <h2 class="card-title">3. Official Results</h2>
+        
+        <div style="display:flex; gap:15px; margin-bottom: 20px;">
+          <button class="btn btn-primary" onclick="getResults()">Decrypt & Tally Votes</button>
+          <button class="btn btn-warning" onclick="resetElection()">Start Fresh Election</button>
+        </div>
+        
+        <div id="resultsContent"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    &copy; 2026 Election Commission Online Portal. All rights reserved.<br/>
+    Authorized Personnel Only.
+  </div>
+
+  <script>
+    let parties = [];
+    
+    function $(id) { return document.getElementById(id); }
+
+    async function login() {
+      const pass = $('adminPass').value;
+      const res = await fetch('/admin/login', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({password: pass})
+      });
+      const data = await res.json();
+      if(data.success) {
+        $('loginPanel').classList.remove('active');
+        $('dashboardPanel').classList.add('active');
+        refreshStatus();
+      } else {
+        $('loginError').innerText = "❌ " + data.message;
+      }
+    }
+
+    async function refreshStatus() {
+      const res = await fetch('/admin/status');
+      const data = await res.json();
+      
+      let badgeClass = data.status === 'LIVE' ? 'bg-green' : (data.status === 'ENDED' ? 'bg-red' : 'bg-yellow');
+      $('statusArea').innerHTML = `
+        <div>Current Status: <span class="status-badge ${badgeClass}">${data.status || 'NOT SETUP'}</span></div>
+        <div>Total Votes Cast: <strong style="font-size: 1.1rem; color: var(--gov-blue);">${data.totalVotes}</strong></div>
+      `;
+
+      $('setupSection').style.display = (!data.status || data.status === 'NO_ELECTION') ? 'block' : 'none';
+      $('liveSection').style.display = (data.status === 'SETUP' || data.status === 'LIVE') ? 'block' : 'none';
+      $('resultsSection').style.display = (data.status === 'ENDED') ? 'block' : 'none';
+
+      if(data.status === 'SETUP') { $('btnGoLive').style.display = 'block'; $('btnEnd').style.display = 'none'; }
+      if(data.status === 'LIVE') { $('btnGoLive').style.display = 'none'; $('btnEnd').style.display = 'block'; }
+    }
+
+    function addParty() {
+      const p = $('partySelect').value;
+      if(!parties.includes(p)) {
+        parties.push(p);
+        renderParties();
+      }
+    }
+    function removeParty(p) {
+      parties = parties.filter(x => x !== p);
+      renderParties();
+    }
+    function renderParties() {
+      $('selectedParties').innerHTML = parties.map(p => 
+        `<div class="party-item">${p} <span class="remove-btn" onclick="removeParty('${p}')">✕</span></div>`
+      ).join('');
+    }
+
+    async function setupElection() {
+      const secret = $('electionSecret').value;
+      if(parties.length === 0 || !secret) return alert("Please add at least one party and an election secret.");
+      const res = await fetch('/admin/setup', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({parties, electionSecret: secret})
+      });
+      const data = await res.json();
+      if(data.success) { alert("Keys Generated and Setup Complete!"); refreshStatus(); }
+      else alert(data.message);
+    }
+
+    async function goLive() {
+      const res = await fetch('/admin/go-live', {method: 'POST'});
+      const data = await res.json();
+      if(data.success) { alert("Voting is now LIVE!"); refreshStatus(); }
+      else alert(data.message);
+    }
+
+    async function endElection() {
+      if(!confirm("Are you sure? Voting will stop permanently and users will not be able to cast votes.")) return;
+      const res = await fetch('/admin/end', {method: 'POST'});
+      const data = await res.json();
+      if(data.success) { alert("Voting Ended."); refreshStatus(); }
+      else alert(data.message);
+    }
+
+    async function getResults() {
+      const res = await fetch('/admin/results');
+      const data = await res.json();
+      if(!data.success) return alert(data.message);
+      
+      let integrityColor = data.chainIntegrity.includes('VALID') ? 'color: #166534; background: #dcfce7; padding: 8px 12px; border-radius: 6px; display:inline-block; border:1px solid #22c55e;' : 'color: #991b1b; background: #fee2e2; padding: 8px 12px; border-radius: 6px; display:inline-block; border:1px solid #ef4444;';
+      let html = `<div style="margin-bottom: 20px;"><strong>Blockchain Integrity:</strong> <span style="${integrityColor}">${data.chainIntegrity}</span></div>`;
+      
+      html += `<table><tr><th>Political Party</th><th>Total Votes</th></tr>`;
+      data.results.forEach(r => {
+        html += `<tr><td style="font-weight:500;">${r.party}</td><td style="font-weight:700; color:var(--gov-blue);">${r.votes}</td></tr>`;
+      });
+      html += `</table>`;
+      $('resultsContent').innerHTML = html;
+    }
+
+    async function resetElection() {
+      if(!confirm("WARNING: This will permanently delete ALL current votes and election configurations. This cannot be undone. Are you sure?")) return;
+      const res = await fetch('/admin/reset', {method: 'POST'});
+      const data = await res.json();
+      if(data.success) { 
+        alert("System reset successfully."); 
+        $('resultsContent').innerHTML = '';
+        parties = [];
+        renderParties();
+        refreshStatus(); 
+      }
+      else alert(data.message);
+    }
+  </script>
+</body>
+</html>

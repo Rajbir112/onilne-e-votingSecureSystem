@@ -1,0 +1,27 @@
+# ─── Install these inside your face_rec conda environment ───────────
+#
+# Step 1 — Activate environment
+#   conda activate face_rec
+#
+# Step 2 — Install Flask
+#   pip install flask flask-cors
+#
+# Step 3 — Install psycopg2 (PostgreSQL driver for Python)
+#   pip install psycopg2-binary
+#
+# Step 4 — Install insightface WITHOUT overwriting onnxruntime-gpu
+#   pip install insightface --no-deps
+#   pip install albumentations prettytable
+#
+# Step 5 — Verify onnxruntime-gpu is still there (should show onnxruntime-gpu)
+#   pip show onnxruntime-gpu
+#
+# Step 6 — Run the service
+#   python face_service.py
+#
+# The service will:
+#   - Copy your w600k_r50.onnx to the insightface model cache automatically
+#   - Download the face detector model (~90MB) on first run
+#   - Start listening on http://localhost:5000
+#
+# ────────────────────────────────────────────────────────────────────

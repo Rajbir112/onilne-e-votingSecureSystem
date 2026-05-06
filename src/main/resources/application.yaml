@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: voting_system
+  datasource:
+    url: jdbc:postgresql://localhost:5432/voting
+    username: postgres
+    password: GD$Y44PD
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  mvc:
+    async:
+      request-timeout: 120000
+
+server:
+  tomcat:
+    max-http-form-post-size: -1
+    max-swallow-size: -1

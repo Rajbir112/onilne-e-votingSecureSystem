@@ -1,0 +1,61 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Custom Ignored Files for Size Reduction ###
+# Logs
+*.log
+replay_pid*.log
+hs_err_pid*.log
+
+# Machine Learning / AI Models
+*.onnx
+*.pt
+*.pth
+*.h5
+
+# Python Environments & Cache
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Node / Frontend
+node_modules/
+dist/
+.npm/
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
